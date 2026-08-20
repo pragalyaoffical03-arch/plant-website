@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      window.onerror = function (m, u, l) {
+        document.body.innerHTML =
+          "<h1>JS Error: " + m + " at line " + l + "</h1>";
+      };
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GreenNest - Bring Nature Home. Plants, planters and gardening essentials."
+    />
+    <title>GreenNest | Home</title>
+
+    <!-- Professional icon library -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body data-page="home">
+    <!-- ========================================================
+     TOP BAR
+     ======================================================== -->
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <div>
+          <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+          <strong>Free delivery</strong> on orders above ₹999
+        </div>
+
+        <div class="topbar-right">
+          <span
+            ><i class="fa-solid fa-headset" aria-hidden="true"></i> Plant Care
+            Support</span
+          >
+          <span
+            ><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> 7 Days
+            Return</span
+          >
+          <span
+            ><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure
+            Checkout</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+     NAVBAR
+     ======================================================== -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="index.html" class="logo">
+          <div class="logo-mark">
+            <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="logo-text">GreenNest</div>
+            <span class="logo-sub">Bring Nature Home</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="index.html" class="nav-link active">Home</a>
+          <a href="shop.html" class="nav-link">Shop</a>
+          <a href="categories.html" class="nav-link">Categories</a>
+          <a href="offers.html" class="nav-link">Offers</a>
+          <a href="about.html" class="nav-link">About</a>
+          <a href="contact.html" class="nav-link">Contact</a>
+        </nav>
+
+        <form class="nav-search" onsubmit="submitNavSearch(event)">
+          <div class="search-box">
+            <span class="search-icon"
+              ><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i
+            ></span>
+            <input
+              id="navSearch"
+              type="search"
+              placeholder="Search plants..."
+              aria-label="Search plants"
+            />
+            <button class="search-submit" type="submit" aria-label="Search">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+
+        <div class="nav-actions">
+          <a class="action" href="wishlist.html" aria-label="Wishlist">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+            <span class="badge" id="wishlistCount" style="display: none"
+              >0</span
+            >
+          </a>
+
+          <a class="action" href="login.html" aria-label="Login">
+            <i class="fa-regular fa-user" aria-hidden="true"></i>
+          </a>
+
+          <a class="action" href="cart.html" aria-label="Shopping cart">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="badge" id="cartCount" style="display: none">0</span>
+          </a>
+
+          <button
+            class="action mobile-menu-btn"
+            onclick="toggleMobileMenu()"
+            id="mobileMenuButton"
+            aria-label="Open menu"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="container mobile-menu" id="mobileMenu">
+        <form class="mobile-search" onsubmit="submitMobileSearch(event)">
+          <div class="search-box">
+            <span class="search-icon"
+              ><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i
+            ></span>
+            <input
+              id="mobileSearch"
+              type="search"
+              placeholder="Search plants..."
+              aria-label="Search plants"
+            />
+            <button class="search-submit" type="submit" aria-label="Search">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+
+        <a href="index.html"
+          ><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a
+        >
+        <a href="shop.html"
+          ><i class="fa-solid fa-store" aria-hidden="true"></i> Shop</a
+        >
+        <a href="categories.html"
+          ><i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+          Categories</a
+        >
+        <a href="offers.html"
+          ><i class="fa-solid fa-tags" aria-hidden="true"></i> Special Offers</a
+        >
+        <a href="wishlist.html"
+          ><i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist</a
+        >
+        <a href="login.html"
+          ><i class="fa-regular fa-user" aria-hidden="true"></i> Login</a
+        >
+        <a href="about.html"
+          ><i class="fa-solid fa-circle-info" aria-hidden="true"></i> About</a
+        >
+        <a href="contact.html"
+          ><i class="fa-solid fa-headset" aria-hidden="true"></i> Contact</a
+        >
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <!-- ========================================================
+     FOOTER
+     ======================================================== -->
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div>
+          <a href="index.html" class="logo footer-logo">
+            <div class="logo-mark">
+              <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="logo-text">GreenNest</div>
+              <span class="logo-sub">Bring Nature Home</span>
+            </div>
+          </a>
+
+          <p class="footer-description">
+            Beautiful plants, thoughtful care and everything you need to bring
+            nature into your everyday life.
+          </p>
+
+          <div class="socials">
+            <a class="social" href="#" aria-label="Instagram"
+              ><i class="fa-brands fa-instagram" aria-hidden="true"></i
+            ></a>
+            <a class="social" href="#" aria-label="Facebook"
+              ><i class="fa-brands fa-facebook-f" aria-hidden="true"></i
+            ></a>
+            <a class="social" href="#" aria-label="X"
+              ><i class="fa-brands fa-x-twitter" aria-hidden="true"></i
+            ></a>
+            <a class="social" href="#" aria-label="LinkedIn"
+              ><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i
+            ></a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-title">Shop</h3>
+          <div class="footer-links">
+            <a href="shop.html?category=Indoor">Indoor Plants</a>
+            <a href="shop.html?category=Outdoor">Outdoor Plants</a>
+            <a href="shop.html?category=Succulents">Succulents</a>
+            <a href="shop.html?category=Flowering">Flowering Plants</a>
+            <a href="shop.html?category=Planters">Planters</a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-title">Help</h3>
+          <div class="footer-links">
+            <a href="contact.html">Contact Us</a>
+            <a href="about.html">About GreenNest</a>
+            <a
+              href="#"
+              onclick="
+                showToast(
+                  'Shipping information: orders are delivered safely across India.',
+                );
+                return false;
+              "
+              >Shipping Information</a
+            >
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-title">Plant care made easy</h3>
+          <p class="footer-description">
+            Get useful plant-care tips, new arrivals and exclusive GreenNest
+            offers.
+          </p>
+          <button
+            class="btn btn-secondary"
+            style="margin-top: 18px"
+            onclick="goToNewsletter()"
+          >
+            <i class="fa-solid fa-seedling" aria-hidden="true"></i> Join
+            GreenNest
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 GreenNest. All rights reserved. | Designed with
+        <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+      </div>
+    </footer>
+    <!-- FILTER DRAWER -->
+    <div
+      class="drawer-overlay"
+      id="filterDrawer"
+      onclick="closeFilterDrawer(event)"
+    >
+      <aside class="filter-drawer" onclick="event.stopPropagation()">
+        <div class="drawer-head">
+          <h2>Filters</h2>
+          <button
+            class="icon-btn"
+            onclick="closeFilterDrawer()"
+            aria-label="Close filters"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="mobileFilterContent"></div>
+      </aside>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div
+      class="modal-overlay"
+      id="productModal"
+      onclick="closeProductModal(event)"
+    >
+      <div
+        class="modal"
+        id="productModalContent"
+        onclick="event.stopPropagation()"
+      ></div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

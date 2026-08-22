@@ -23,9 +23,10 @@
                     <label>Email</label>
                     <input type="email" id="login-email" required placeholder="admin@greennest.com">
                 </div>
-                <div class="input-group">
+                <div class="input-group" style="position: relative;">
                     <label>Password</label>
-                    <input type="password" id="login-password" required placeholder="Enter password">
+                    <input type="password" id="login-password" required placeholder="Enter password" autocomplete="new-password">
+                    <i class="fas fa-eye-slash" id="toggle-admin-pass" style="position: absolute; right: 12px; top: 38px; cursor: pointer; color: #888; font-size: 16px;"></i>
                 </div>
                 <div id="login-error" class="error-msg"></div>
                 <button type="submit" class="btn-primary">Login to Dashboard</button>

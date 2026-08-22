@@ -55,6 +55,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Password visibility toggle
+    const togglePass = document.getElementById("toggle-admin-pass");
+    if (togglePass) {
+        togglePass.addEventListener("click", () => {
+            const passInput = document.getElementById("login-password");
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                togglePass.classList.remove("fa-eye-slash");
+                togglePass.classList.add("fa-eye");
+            } else {
+                passInput.type = "password";
+                togglePass.classList.remove("fa-eye");
+                togglePass.classList.add("fa-eye-slash");
+            }
+        });
+    }
+
     // Logout
     document.getElementById("logout-btn").addEventListener("click", () => {
         localStorage.removeItem("greennest-admin-token");

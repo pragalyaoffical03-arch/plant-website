@@ -9,7 +9,7 @@
    PRODUCT DATABASE
    ========================================================= */
 
-const products = [
+let products = [
   {
     id: 1,
     name: "Monstera Deliciosa",
@@ -1510,55 +1510,105 @@ function renderOffersPage() {
    CART
    ========================================================= */
 
-function addToCart(id, quantity = 1) {
+async function addToCart(id, quantity = 1) {
   const product = products.find((product) => product.id === id);
   if (!product) return;
 
   const existing = cart.find((item) => item.id === id);
+  const token = localStorage.getItem("greennest-user-token");
 
-  if (existing) {
-    existing.quantity += quantity;
+  if (token) {
+    try {
+      const res = await fetch("http://127.0.0.1:8000/api/customer/cart", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ product_id: id, quantity: quantity })
+      });
+      if (res.ok) {
+        await syncCartFromBackend();
+        showToast(`${product.name} added to your cart.`);
+      }
+    } catch (err) {
+      console.error(err);
+    }
   } else {
-    cart.push({ ...product, quantity });
+    if (existing) {
+      existing.quantity += quantity;
+    } else {
+      cart.push({ ...product, quantity });
+    }
+    saveState();
+    showToast(`${product.name} added to your cart.`);
   }
-
-  saveState();
-  showToast(`${product.name} added to your cart.`);
 
   if (currentPage() === "cart") {
     renderCartContent();
   }
 }
 
-function removeFromCart(id) {
+async function removeFromCart(id) {
   const item = cart.find((product) => product.id === id);
-  cart = cart.filter((product) => product.id !== id);
+  const token = localStorage.getItem("greennest-user-token");
 
-  saveState();
-  showToast(`${item ? item.name : "Item"} removed from cart.`);
+  if (token && item && item.backendCartItemId) {
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/customer/cart/${item.backendCartItemId}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      if (res.ok) {
+        await syncCartFromBackend();
+        showToast(`${item.name} removed from cart.`);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  } else {
+    cart = cart.filter((product) => product.id !== id);
+    saveState();
+    showToast(`${item ? item.name : "Item"} removed from cart.`);
+  }
 
   if (currentPage() === "cart") {
     renderCartContent();
   }
 }
 
-function updateCartQuantity(id, change) {
+async function updateCartQuantity(id, change) {
   const item = cart.find((product) => product.id === id);
   if (!item) return;
 
-  item.quantity += change;
-
-  if (item.quantity <= 0) {
-    removeFromCart(id);
+  const targetQuantity = item.quantity + change;
+  if (targetQuantity <= 0) {
+    await removeFromCart(id);
     return;
   }
 
-  if (item.quantity > item.stock) {
-    item.quantity = item.stock;
+  if (targetQuantity > item.stock) {
     showToast("Maximum available stock reached.");
+    return;
   }
 
-  saveState();
+  const token = localStorage.getItem("greennest-user-token");
+  if (token && item.backendCartItemId) {
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/customer/cart/${item.backendCartItemId}?quantity=${targetQuantity}`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      if (res.ok) {
+        await syncCartFromBackend();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  } else {
+    item.quantity = targetQuantity;
+    saveState();
+  }
 
   if (currentPage() === "cart") {
     renderCartContent();
@@ -1793,19 +1843,54 @@ function applyCoupon() {
    WISHLIST
    ========================================================= */
 
-function toggleWishlist(id) {
+async function toggleWishlist(id) {
   const product = products.find((product) => product.id === id);
   if (!product) return;
 
-  if (wishlist.includes(id)) {
-    wishlist = wishlist.filter((item) => item !== id);
-    showToast(`${product.name} removed from wishlist.`);
-  } else {
-    wishlist.push(id);
-    showToast(`${product.name} saved to wishlist.`);
-  }
+  const token = localStorage.getItem("greennest-user-token");
 
-  saveState();
+  if (token) {
+    try {
+      if (wishlist.includes(id)) {
+        const resList = await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (resList.ok) {
+          const list = await resList.json();
+          const item = list.find(w => w.product.id === id);
+          if (item) {
+            await fetch(`http://127.0.0.1:8000/api/customer/wishlist/${item.id}`, {
+              method: "DELETE",
+              headers: { "Authorization": `Bearer ${token}` }
+            });
+          }
+        }
+        showToast(`${product.name} removed from wishlist.`);
+      } else {
+        await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ product_id: id })
+        });
+        showToast(`${product.name} saved to wishlist.`);
+      }
+      await syncWishlistFromBackend();
+    } catch (err) {
+      console.error(err);
+    }
+  } else {
+    if (wishlist.includes(id)) {
+      wishlist = wishlist.filter((item) => item !== id);
+      showToast(`${product.name} removed from wishlist.`);
+    } else {
+      wishlist.push(id);
+      showToast(`${product.name} saved to wishlist.`);
+    }
+    saveState();
+  }
 
   const scrollable = [
     "home",
@@ -2142,7 +2227,7 @@ function renderProductDetailsContent() {
                 </div>
 
                 <div id="tab-desc" class="detail-tab-content active">
-                    <div style="max-width: 800px;">
+                    <div style="max-width: 800px; margin: 0 auto; text-align: center;">
                         <h3 style="font-size: 20px; font-weight: 900; color: var(--green-950); margin-bottom: 15px;">About ${product.name}</h3>
                         <p style="color: var(--text); line-height: 1.8; margin-bottom: 25px;">${product.description} Bring nature indoors and elevate your space with this premium quality plant. Known for its aesthetic appeal and air-purifying qualities, it is the perfect addition to any room. We ensure that every plant is hand-selected and carefully packaged so it arrives at your doorstep healthy and beautiful.</p>
                         
@@ -2362,13 +2447,50 @@ function renderCheckoutContent() {
     `;
 }
 
-function placeOrder(event) {
+async function placeOrder(event) {
   event.preventDefault();
 
   const formData = new FormData(event.target);
   const customer = formData.get("firstName");
-  const orderNumber = "GN" + Date.now().toString().slice(-8);
+  const token = localStorage.getItem("greennest-user-token");
+  let orderNumber = "GN" + Date.now().toString().slice(-8);
 
+  if (token) {
+    try {
+      const res = await fetch("http://127.0.0.1:8000/api/customer/orders", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const orderData = await res.json();
+        orderNumber = `GN${orderData.id}`;
+        cart = [];
+        saveState();
+        
+        document.getElementById("app").innerHTML = `
+            <div class="success-screen page-view">
+                <div class="success-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+                <h1>Order Confirmed!</h1>
+                <p>Thank you, ${customer || "plant lover"}. Your GreenNest order has been successfully placed.</p>
+                <p>Order ID: <strong>${orderNumber}</strong></p>
+                <button class="btn btn-primary" onclick="location.href='index.html'">Continue Shopping</button>
+            </div>
+        `;
+        showToast("Your GreenNest order has been placed!");
+        return;
+      } else {
+        const errData = await res.json();
+        showToast(errData.detail || "Failed to place order.", "error");
+        return;
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Error connecting to server.", "error");
+      return;
+    }
+  }
+
+  // Fallback if not logged in
   cart = [];
   saveState();
 
@@ -2741,17 +2863,60 @@ function renderLoginContent(view) {
     `;
 }
 
-function loginUser(event) {
+const API_URL = "http://127.0.0.1:8000/api";
+
+async function loginUser(event) {
   event.preventDefault();
-  localStorage.setItem("greennest-user", "logged-in");
-  showToast("Login successful!");
-  window.location.href = "index.html";
+  const form = event.target;
+  const email = form.querySelector('input[type="email"]').value;
+  const password = form.querySelector('input[type="password"]').value;
+
+  try {
+    const res = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    
+    if (res.ok) {
+      const data = await res.json();
+      localStorage.setItem("greennest-user-token", data.access_token);
+      localStorage.setItem("greennest-user", "logged-in");
+      showToast("Login successful!");
+      window.location.href = "index.html";
+    } else {
+      const data = await res.json();
+      showToast(data.detail || "Login failed");
+    }
+  } catch (err) {
+    showToast("Error connecting to server");
+  }
 }
 
-function signupUser(event) {
+async function signupUser(event) {
   event.preventDefault();
-  showToast("Account created successfully!");
-  window.location.href = "index.html";
+  const form = event.target;
+  const name = form.querySelector('input[type="text"]').value;
+  const email = form.querySelector('input[type="email"]').value;
+  const password = form.querySelector('input[type="password"]').value;
+
+  try {
+    const res = await fetch(`${API_URL}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ full_name: name, email, password })
+    });
+    
+    if (res.ok) {
+      showToast("Account created successfully! Please log in.");
+      renderLoginContent('login');
+    } else {
+      const data = await res.json();
+      showToast(data.detail || "Signup failed");
+    }
+  } catch (err) {
+    showToast("Error connecting to server");
+  }
 }
 
 function resetPassword(event) {
@@ -2806,13 +2971,163 @@ function escapeHTML(value) {
     .replace(/'/g, "&#039;");
 }
 
+async function syncCartFromBackend() {
+  const token = localStorage.getItem("greennest-user-token");
+  if (!token) return;
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/customer/cart", {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      cart = data.map(item => ({
+        id: item.product.id,
+        backendCartItemId: item.id,
+        name: item.product.name,
+        price: item.product.price,
+        oldPrice: item.product.old_price,
+        stock: item.product.stock,
+        image: `http://127.0.0.1:8000/${item.product.image_url}`,
+        quantity: item.quantity
+      }));
+      localStorage.setItem("greennest-cart", JSON.stringify(cart));
+    }
+  } catch (err) {
+    console.error("Cart sync failed:", err);
+  }
+}
+
+async function syncWishlistFromBackend() {
+  const token = localStorage.getItem("greennest-user-token");
+  if (!token) return;
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      wishlist = data.map(item => item.product.id);
+      localStorage.setItem("greennest-wishlist", JSON.stringify(wishlist));
+    }
+  } catch (err) {
+    console.error("Wishlist sync failed:", err);
+  }
+}
+
 /* =========================================================
    INITIALIZE
    ========================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-  updateHeaderCounts();
+document.addEventListener("DOMContentLoaded", async () => {
+  const isLoggedIn = localStorage.getItem("greennest-user") === "logged-in";
+  const page = currentPage();
+
+  if (!isLoggedIn && page !== "login") {
+    window.location.href = "login.html";
+    return;
+  }
+
+  if (isLoggedIn && page === "login") {
+    window.location.href = "index.html";
+    return;
+  }
+
+  // --- API INTEGRATION ---
+  try {
+    const res = await fetch("http://127.0.0.1:8000/api/products");
+    if (res.ok) {
+        const backendProducts = await res.json();
+        if (backendProducts.length > 0) {
+            products = backendProducts.map(p => ({
+                id: p.id,
+                name: p.name,
+                category: p.category ? p.category.name : "Indoor",
+                type: "Plant",
+                light: "Medium Light",
+                size: "Medium",
+                price: p.price,
+                oldPrice: p.old_price,
+                rating: 5.0,
+                reviews: 0,
+                popularity: 100,
+                newest: true,
+                stock: p.stock,
+                image: `http://127.0.0.1:8000/${p.image_url}`,
+                description: p.description || "",
+                care: { light: "Medium light", water: "Weekly", pet: "Safe" }
+            }));
+        }
+    }
+  } catch (err) {
+      console.warn("Could not load products from backend. Using local defaults.");
+  }
+
+  if (isLoggedIn) {
+    await syncCartFromBackend();
+    await syncWishlistFromBackend();
+  }
+
   renderCurrentPage();
+  updateHeaderCounts();
+
+  // Desktop Nav Login -> Logout
+  const desktopLogin = document.querySelector('.nav-actions a[href="login.html"]');
+  if (desktopLogin) {
+    desktopLogin.style.width = "auto";
+    desktopLogin.style.padding = "0 12px";
+    desktopLogin.style.borderRadius = "20px";
+    desktopLogin.style.gap = "6px";
+    
+    if (isLoggedIn) {
+      desktopLogin.href = "javascript:void(0)";
+      desktopLogin.setAttribute("aria-label", "Logout");
+      desktopLogin.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+      desktopLogin.onclick = function() {
+        localStorage.removeItem("greennest-user");
+        localStorage.removeItem("greennest-user-token");
+        localStorage.removeItem("greennest-cart");
+        localStorage.removeItem("greennest-wishlist");
+        window.location.href = "login.html";
+      };
+    } else {
+      desktopLogin.setAttribute("aria-label", "Login");
+      desktopLogin.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i> Login';
+    }
+  }
+
+  // Mobile Nav Login -> Logout
+  const mobileLogin = document.querySelector('.mobile-menu a[href="login.html"]');
+  if (mobileLogin) {
+    if (isLoggedIn) {
+      mobileLogin.href = "javascript:void(0)";
+      mobileLogin.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+      mobileLogin.onclick = function() {
+        localStorage.removeItem("greennest-user");
+        localStorage.removeItem("greennest-user-token");
+        localStorage.removeItem("greennest-cart");
+        localStorage.removeItem("greennest-wishlist");
+        window.location.href = "login.html";
+      };
+    }
+  }
+
+  // --- Inject Admin Button into Customer Navbar ---
+  const navLinks = document.querySelector(".nav-links");
+  if (navLinks && !navLinks.querySelector('a[href="admin.html"]')) {
+    const adminLink = document.createElement("a");
+    adminLink.href = "admin.html";
+    adminLink.className = "nav-link";
+    adminLink.textContent = "Admin";
+    navLinks.appendChild(adminLink);
+  }
+
+  const mobileMenu = document.getElementById("mobileMenu");
+  if (mobileMenu && !mobileMenu.querySelector('a[href="admin.html"]')) {
+    const adminMobileLink = document.createElement("a");
+    adminMobileLink.href = "admin.html";
+    adminMobileLink.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> Admin';
+    mobileMenu.appendChild(adminMobileLink);
+  }
 });
 
 /* =========================================================

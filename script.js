@@ -1519,7 +1519,7 @@ async function addToCart(id, quantity = 1) {
 
   if (token) {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/customer/cart", {
+      const res = await fetch(`${API_URL}/customer/cart`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1555,7 +1555,7 @@ async function removeFromCart(id) {
 
   if (token && item && item.backendCartItemId) {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/customer/cart/${item.backendCartItemId}`, {
+      const res = await fetch(`${API_URL}/customer/cart/${item.backendCartItemId}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -1595,7 +1595,7 @@ async function updateCartQuantity(id, change) {
   const token = localStorage.getItem("greennest-user-token");
   if (token && item.backendCartItemId) {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/customer/cart/${item.backendCartItemId}?quantity=${targetQuantity}`, {
+      const res = await fetch(`${API_URL}/customer/cart/${item.backendCartItemId}?quantity=${targetQuantity}`, {
         method: "PUT",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -1852,14 +1852,14 @@ async function toggleWishlist(id) {
   if (token) {
     try {
       if (wishlist.includes(id)) {
-        const resList = await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+        const resList = await fetch(`${API_URL}/customer/wishlist`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
         if (resList.ok) {
           const list = await resList.json();
           const item = list.find(w => w.product.id === id);
           if (item) {
-            await fetch(`http://127.0.0.1:8000/api/customer/wishlist/${item.id}`, {
+            await fetch(`${API_URL}/customer/wishlist/${item.id}`, {
               method: "DELETE",
               headers: { "Authorization": `Bearer ${token}` }
             });
@@ -1867,7 +1867,7 @@ async function toggleWishlist(id) {
         }
         showToast(`${product.name} removed from wishlist.`);
       } else {
-        await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+        await fetch(`${API_URL}/customer/wishlist`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -2457,7 +2457,7 @@ async function placeOrder(event) {
 
   if (token) {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/customer/orders", {
+      const res = await fetch(`${API_URL}/customer/orders`, {
         method: "POST",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -2863,7 +2863,7 @@ function renderLoginContent(view) {
     `;
 }
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "https://plant-website-k12h.onrender.com/api";
 
 async function loginUser(event) {
   event.preventDefault();
@@ -2982,7 +2982,7 @@ async function syncCartFromBackend() {
   const token = localStorage.getItem("greennest-user-token");
   if (!token) return;
   try {
-    const res = await fetch("http://127.0.0.1:8000/api/customer/cart", {
+    const res = await fetch(`${API_URL}/customer/cart`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
     if (res.ok) {
@@ -2994,7 +2994,7 @@ async function syncCartFromBackend() {
         price: item.product.price,
         oldPrice: item.product.old_price,
         stock: item.product.stock,
-        image: `http://127.0.0.1:8000/${item.product.image_url}`,
+        image: item.product.image_url,
         quantity: item.quantity
       }));
       localStorage.setItem("greennest-cart", JSON.stringify(cart));
@@ -3008,7 +3008,7 @@ async function syncWishlistFromBackend() {
   const token = localStorage.getItem("greennest-user-token");
   if (!token) return;
   try {
-    const res = await fetch("http://127.0.0.1:8000/api/customer/wishlist", {
+    const res = await fetch(`${API_URL}/customer/wishlist`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
     if (res.ok) {
@@ -3041,7 +3041,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // --- API INTEGRATION ---
   try {
-    const res = await fetch("http://127.0.0.1:8000/api/products");
+    const res = await fetch(`${API_URL}/products`);
     if (res.ok) {
         const backendProducts = await res.json();
         if (backendProducts.length > 0) {
@@ -3059,7 +3059,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 popularity: 100,
                 newest: true,
                 stock: p.stock,
-                image: `http://127.0.0.1:8000/${p.image_url}`,
+                image: p.image_url,
                 description: p.description || "",
                 care: { light: "Medium light", water: "Weekly", pet: "Safe" }
             }));

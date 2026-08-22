@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "https://plant-website-k12h.onrender.com/api";
 let adminToken = localStorage.getItem("greennest-admin-token");
 let currentEditProductId = null;
 let currentEditCategoryId = null;
@@ -343,7 +343,7 @@ async function loadProducts() {
         products.forEach(p => {
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td><img src="http://127.0.0.1:8000/${p.image_url}" alt="${p.name}" onerror="this.src='http://127.0.0.1:8000/images/image1.jpg'"></td>
+                <td><img src="${p.image_url}" alt="${p.name}" onerror="this.src='images/image1.jpg'"></td>
                 <td><strong>${p.name}</strong></td>
                 <td>${p.category ? p.category.name : "Indoor"}</td>
                 <td>₹${p.price.toFixed(2)}</td>
@@ -407,7 +407,7 @@ async function loadOffers() {
             const discountPercent = Math.round(((p.old_price - p.price) / p.old_price) * 100);
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td><img src="http://127.0.0.1:8000/${p.image_url}" alt="${p.name}" onerror="this.src='http://127.0.0.1:8000/images/image1.jpg'"></td>
+                <td><img src="${p.image_url}" alt="${p.name}" onerror="this.src='images/image1.jpg'"></td>
                 <td><strong>${p.name}</strong></td>
                 <td><strong style="color:var(--primary-color)">₹${p.price.toFixed(2)}</strong></td>
                 <td><span style="text-decoration:line-through; color:var(--text-light)">₹${p.old_price.toFixed(2)}</span></td>

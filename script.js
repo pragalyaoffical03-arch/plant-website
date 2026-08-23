@@ -1523,9 +1523,9 @@ async function addToCart(id, quantity = 1) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ product_id: id, quantity: quantity })
+        body: JSON.stringify({ product_id: id, quantity: quantity }),
       });
       if (res.ok) {
         await syncCartFromBackend();
@@ -1555,10 +1555,13 @@ async function removeFromCart(id) {
 
   if (token && item && item.backendCartItemId) {
     try {
-      const res = await fetch(`${API_URL}/customer/cart/${item.backendCartItemId}`, {
-        method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
-      });
+      const res = await fetch(
+        `${API_URL}/customer/cart/${item.backendCartItemId}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       if (res.ok) {
         await syncCartFromBackend();
         showToast(`${item.name} removed from cart.`);
@@ -1595,10 +1598,13 @@ async function updateCartQuantity(id, change) {
   const token = localStorage.getItem("greennest-user-token");
   if (token && item.backendCartItemId) {
     try {
-      const res = await fetch(`${API_URL}/customer/cart/${item.backendCartItemId}?quantity=${targetQuantity}`, {
-        method: "PUT",
-        headers: { "Authorization": `Bearer ${token}` }
-      });
+      const res = await fetch(
+        `${API_URL}/customer/cart/${item.backendCartItemId}?quantity=${targetQuantity}`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       if (res.ok) {
         await syncCartFromBackend();
       }
@@ -1853,15 +1859,15 @@ async function toggleWishlist(id) {
     try {
       if (wishlist.includes(id)) {
         const resList = await fetch(`${API_URL}/customer/wishlist`, {
-          headers: { "Authorization": `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
         });
         if (resList.ok) {
           const list = await resList.json();
-          const item = list.find(w => w.product.id === id);
+          const item = list.find((w) => w.product.id === id);
           if (item) {
             await fetch(`${API_URL}/customer/wishlist/${item.id}`, {
               method: "DELETE",
-              headers: { "Authorization": `Bearer ${token}` }
+              headers: { Authorization: `Bearer ${token}` },
             });
           }
         }
@@ -1871,9 +1877,9 @@ async function toggleWishlist(id) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ product_id: id })
+          body: JSON.stringify({ product_id: id }),
         });
         showToast(`${product.name} saved to wishlist.`);
       }
@@ -2459,14 +2465,14 @@ async function placeOrder(event) {
     try {
       const res = await fetch(`${API_URL}/customer/orders`, {
         method: "POST",
-        headers: { "Authorization": `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const orderData = await res.json();
         orderNumber = `GN${orderData.id}`;
         cart = [];
         saveState();
-        
+
         document.getElementById("app").innerHTML = `
             <div class="success-screen page-view">
                 <div class="success-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
@@ -2800,8 +2806,7 @@ function renderLoginContent(view) {
                     <p>Join the GreenNest plant community.</p>
 
                     <form class="auth-form" onsubmit="signupUser(event)">
-                        <div class="form-group"><label>Full Name</label><input required placeholder="Your name"></div>
-                        <div class="form-group"><label>Email</label><input type="email" required placeholder="you@example.com"></div>
+<div class="form-group"><label>Full Name</label><input type="text" required placeholder="Your name"></div>                        <div class="form-group"><label>Email</label><input type="email" required placeholder="you@example.com"></div>
                         <div class="form-group"><label>Password</label><input type="password" required minlength="6" placeholder="Minimum 6 characters"></div>
                         <div class="form-group"><label>Confirm Password</label><input type="password" required minlength="6" placeholder="Repeat password"></div>
                         <button class="btn btn-primary" type="submit">Create Account</button>
@@ -2875,9 +2880,9 @@ async function loginUser(event) {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password }),
     });
-    
+
     if (res.ok) {
       const data = await res.json();
       localStorage.setItem("greennest-user-token", data.access_token);
@@ -2911,12 +2916,12 @@ async function signupUser(event) {
     const res = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ full_name: name, email, password })
+      body: JSON.stringify({ full_name: name, email, password }),
     });
-    
+
     if (res.ok) {
       showToast("Account created successfully! Please log in.");
-      renderLoginContent('login');
+      renderLoginContent("login");
     } else {
       const data = await res.json();
       showToast(data.detail || "Signup failed");
@@ -2983,11 +2988,11 @@ async function syncCartFromBackend() {
   if (!token) return;
   try {
     const res = await fetch(`${API_URL}/customer/cart`, {
-      headers: { "Authorization": `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
       const data = await res.json();
-      cart = data.map(item => ({
+      cart = data.map((item) => ({
         id: item.product.id,
         backendCartItemId: item.id,
         name: item.product.name,
@@ -2995,7 +3000,7 @@ async function syncCartFromBackend() {
         oldPrice: item.product.old_price,
         stock: item.product.stock,
         image: item.product.image_url,
-        quantity: item.quantity
+        quantity: item.quantity,
       }));
       localStorage.setItem("greennest-cart", JSON.stringify(cart));
     }
@@ -3009,11 +3014,11 @@ async function syncWishlistFromBackend() {
   if (!token) return;
   try {
     const res = await fetch(`${API_URL}/customer/wishlist`, {
-      headers: { "Authorization": `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     });
     if (res.ok) {
       const data = await res.json();
-      wishlist = data.map(item => item.product.id);
+      wishlist = data.map((item) => item.product.id);
       localStorage.setItem("greennest-wishlist", JSON.stringify(wishlist));
     }
   } catch (err) {
@@ -3043,30 +3048,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const res = await fetch(`${API_URL}/products`);
     if (res.ok) {
-        const backendProducts = await res.json();
-        if (backendProducts.length > 0) {
-            products = backendProducts.map(p => ({
-                id: p.id,
-                name: p.name,
-                category: p.category ? p.category.name : "Indoor",
-                type: "Plant",
-                light: "Medium Light",
-                size: "Medium",
-                price: p.price,
-                oldPrice: p.old_price,
-                rating: 5.0,
-                reviews: 0,
-                popularity: 100,
-                newest: true,
-                stock: p.stock,
-                image: p.image_url,
-                description: p.description || "",
-                care: { light: "Medium light", water: "Weekly", pet: "Safe" }
-            }));
-        }
+      const backendProducts = await res.json();
+      if (backendProducts.length > 0) {
+        products = backendProducts.map((p) => ({
+          id: p.id,
+          name: p.name,
+          category: p.category ? p.category.name : "Indoor",
+          type: "Plant",
+          light: "Medium Light",
+          size: "Medium",
+          price: p.price,
+          oldPrice: p.old_price,
+          rating: 5.0,
+          reviews: 0,
+          popularity: 100,
+          newest: true,
+          stock: p.stock,
+          image: p.image_url,
+          description: p.description || "",
+          care: { light: "Medium light", water: "Weekly", pet: "Safe" },
+        }));
+      }
     }
   } catch (err) {
-      console.warn("Could not load products from backend. Using local defaults.");
+    console.warn("Could not load products from backend. Using local defaults.");
   }
 
   if (isLoggedIn) {
@@ -3078,18 +3083,21 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateHeaderCounts();
 
   // Desktop Nav Login -> Logout
-  const desktopLogin = document.querySelector('.nav-actions a[href="login.html"]');
+  const desktopLogin = document.querySelector(
+    '.nav-actions a[href="login.html"]',
+  );
   if (desktopLogin) {
     desktopLogin.style.width = "auto";
     desktopLogin.style.padding = "0 12px";
     desktopLogin.style.borderRadius = "20px";
     desktopLogin.style.gap = "6px";
-    
+
     if (isLoggedIn) {
       desktopLogin.href = "javascript:void(0)";
       desktopLogin.setAttribute("aria-label", "Logout");
-      desktopLogin.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
-      desktopLogin.onclick = function() {
+      desktopLogin.innerHTML =
+        '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+      desktopLogin.onclick = function () {
         localStorage.removeItem("greennest-user");
         localStorage.removeItem("greennest-user-token");
         localStorage.removeItem("greennest-cart");
@@ -3098,17 +3106,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       };
     } else {
       desktopLogin.setAttribute("aria-label", "Login");
-      desktopLogin.innerHTML = '<i class="fa-regular fa-user" aria-hidden="true"></i> Login';
+      desktopLogin.innerHTML =
+        '<i class="fa-regular fa-user" aria-hidden="true"></i> Login';
     }
   }
 
   // Mobile Nav Login -> Logout
-  const mobileLogin = document.querySelector('.mobile-menu a[href="login.html"]');
+  const mobileLogin = document.querySelector(
+    '.mobile-menu a[href="login.html"]',
+  );
   if (mobileLogin) {
     if (isLoggedIn) {
       mobileLogin.href = "javascript:void(0)";
-      mobileLogin.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
-      mobileLogin.onclick = function() {
+      mobileLogin.innerHTML =
+        '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout';
+      mobileLogin.onclick = function () {
         localStorage.removeItem("greennest-user");
         localStorage.removeItem("greennest-user-token");
         localStorage.removeItem("greennest-cart");
@@ -3132,7 +3144,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (mobileMenu && !mobileMenu.querySelector('a[href="admin.html"]')) {
     const adminMobileLink = document.createElement("a");
     adminMobileLink.href = "admin.html";
-    adminMobileLink.innerHTML = '<i class="fa-solid fa-lock" aria-hidden="true"></i> Admin';
+    adminMobileLink.innerHTML =
+      '<i class="fa-solid fa-lock" aria-hidden="true"></i> Admin';
     mobileMenu.appendChild(adminMobileLink);
   }
 });
